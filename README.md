@@ -33,7 +33,7 @@ by ext       .js:561  .wav:331  .mp3:40  .json:10  .txt:4  .jpg:2  .mp4:2  .html
 仓库里直接跑：
 
 ```bash
-git clone <this repo> omlpak && cd omlpak
+git clone https://github.com/Piggywu981/one-more-law.git && cd one-more-law
 node src/cli.js info /path/to/game.pak
 ```
 
