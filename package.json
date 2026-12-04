@@ -1,0 +1,42 @@
+{
+  "name": "omlpak",
+  "version": "1.0.0",
+  "description": "Unpacker for OMLP containers (game.pak) used by the Steam game One More Lawn",
+  "main": "src/omlpak.js",
+  "bin": {
+    "omlpak": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "tools",
+    "keys.json",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/roundtrip.js",
+    "find-key": "node tools/find-key.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "keywords": [
+    "one-more-lawn",
+    "omlp",
+    "pak",
+    "game.pak",
+    "unpacker",
+    "extractor",
+    "aes-256-ctr"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Piggywu981/one-more-law.git"
+  },
+  "homepage": "https://github.com/Piggywu981/one-more-law#readme",
+  "bugs": {
+    "url": "https://github.com/Piggywu981/one-more-law/issues"
+  }
+}

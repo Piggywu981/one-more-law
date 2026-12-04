@@ -1,0 +1,17 @@
+{
+  "note": "Keys are derived at runtime by the game; these were recovered with tools/find-key.js. Each is verified by whether it decrypts the container index into valid JSON.",
+  "keys": [
+    {
+      "game": "One More Lawn",
+      "appid": 5378110,
+      "version": "1.0.6",
+      "key": "a80f2e82e80c256e56ee62560b6604201a004a799444e49c9727edfd5cd9d99b",
+      "verifiedAgainst": {
+        "file": "resources/game.pak",
+        "size": 323158376,
+        "indexSize": 78726,
+        "entries": 955
+      }
+    }
+  ]
+}

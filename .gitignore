@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# extracted game data — never commit game assets
+out/
+*.pak
+*.asar
+*.asar.unpacked/
+extracted/
+game_assets/
+
+# probe / debug output
+*.jsonl
+omlpak-probe.jsonl
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
