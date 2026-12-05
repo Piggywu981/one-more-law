@@ -83,6 +83,17 @@ function injectBase(html, base) {
   return html.replace(/<head>/i, `<head>\n  <base href="${base}">`);
 }
 
+// The co-op sheet is the only UI drawn with fixed px; everything else follows
+// #ui's clamp() scale. Mirror the game's own popup rule (.lvl-pop) so the sheet
+// shrinks with small windows instead of swallowing the screen.
+const NET_SCALE = `<style id="oml-net-scale">.net-sheet{zoom:var(--oml-net-zoom,1)}</style>
+<script id="oml-net-scale-js">(()=>{const set=()=>{const p=Math.max(11,Math.min(16,innerWidth*.009375,innerHeight*.016667));const k=Math.max(.65,Math.min(1.25,p/16));document.documentElement.style.setProperty("--oml-net-zoom",k.toFixed(3))};addEventListener("resize",set);set()})();</script>`;
+
+function injectNetScale(html) {
+  if (html.includes("oml-net-scale")) return html;
+  return html.replace("</head>", `${NET_SCALE}\n</head>`);
+}
+
 function readme(repo, version, relayHost, wss) {
   const url = `https://piggywu981.github.io/${repo}/`;
   const multiplayer = relayHost || wss;
@@ -114,7 +125,9 @@ function readme(repo, version, relayHost, wss) {
 
 站点是游戏的静态解包产物，没有修改任何游戏逻辑。唯一的改动是在 \`index.html\` /
 \`editor.html\` 注入了一行 \`<base href="/${repo}/">\`，让使用文档相对路径的
-\`assets/…\` 在项目页子路径下也能正确解析。${
+\`assets/…\` 在项目页子路径下也能正确解析。\`index.html\` 另注入了一段联机面板缩放适配：
+游戏里只有这个面板用固定 px，其余 UI 都跟随 \`#ui\` 字号缩放，小窗口下会显得过大；
+注入的规则让它使用与游戏卡片相同的缩放公式。${
     multiplayer
       ? "\n另外把 `src/net/transport-ws.js` 里的 \`ws://\` 改成按页面协议选择 \`ws://\` / \`wss://\`，\n使 https 页面能连公网中继。"
       : ""
@@ -187,7 +200,9 @@ async function main(argv) {
     const file = path.join(args.out, page);
     if (!fs.existsSync(file)) continue;
     const html = fs.readFileSync(file, "utf8");
-    fs.writeFileSync(file, injectBase(html, base), "utf8");
+    let out = injectBase(html, base);
+    if (page === "index.html") out = injectNetScale(out);
+    fs.writeFileSync(file, out, "utf8");
     console.log(`injected <base href="${base}"> into ${page}`);
   }
 

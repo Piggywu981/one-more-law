@@ -183,7 +183,9 @@ gh api -X POST repos/<user>/oml-web/pages -f "source[branch]=main" -f "source[pa
 ```
 
 脚本会把 `<base href="/oml-web/">` 注入两个 HTML，使文档相对路径的 `assets/…`
-在子路径下正确解析；本地可用 `node serve.js . --base /oml-web` 预演同款路径。
+在子路径下正确解析；还会给联机面板补一段缩放规则（游戏里只有这个面板用固定 px，
+小窗口下会显得过大），让它跟随游戏自身的弹窗缩放公式。本地可用
+`node serve.js . --base /oml-web` 预演同款路径。
 
 ### 联机
 
