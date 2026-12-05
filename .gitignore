@@ -8,6 +8,7 @@ out/
 *.asar.unpacked/
 extracted/
 game_assets/
+dist/
 
 # probe / debug output
 *.jsonl
@@ -19,3 +20,4 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+.trae/

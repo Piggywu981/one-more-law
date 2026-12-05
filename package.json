@@ -16,7 +16,13 @@
   ],
   "scripts": {
     "test": "node test/roundtrip.js",
-    "find-key": "node tools/find-key.js"
+    "find-key": "node tools/find-key.js",
+    "web:extract": "node src/cli.js extract \"%OML_PAK%\" extracted/web --overwrite",
+    "web:verify": "node tools/verify-extract.js \"%OML_PAK%\" extracted/web",
+    "web:serve": "node tools/serve.js extracted/web --port 8080",
+    "release": "node tools/release.js",
+    "relay": "node tools/relay.js",
+    "host": "node tools/host.js"
   },
   "engines": {
     "node": ">=16"

@@ -137,6 +137,83 @@ keys.json          已验证的密钥表
 test/roundtrip.js  合成容器往返测试
 ```
 
+## Web 移植
+
+这个游戏的渲染层本来就是纯 Web（three.js + WebGL2 + WebAudio/AudioWorklet + IndexedDB），
+Electron 只负责开窗口和接 Steam；`window.omlNative` 的每处调用都有判空，缺失时自动降级。
+所以不需要改任何游戏 JS/HTML/CSS，把 `game.pak` 解成静态站点、用 HTTP 起根路径即可。
+
+```powershell
+$env:OML_PAK = "D:\SteamLibrary\steamapps\common\One More Lawn\resources\game.pak"
+npm run web:extract        # 解包 955 个条目到 extracted/web
+npm run web:verify         # 与索引逐条对账（missing / extra / 大小不符）
+npm run web:serve          # http://127.0.0.1:8080/
+```
+
+不用 npm 脚本时等价于：
+
+```bash
+node src/cli.js extract "$OML_PAK" extracted/web --overwrite
+node tools/verify-extract.js "$OML_PAK" extracted/web
+node tools/serve.js extracted/web --port 8080
+```
+
+`extracted/` 已被 `.gitignore` 忽略，游戏资源不会进仓库。站点必须挂在服务器根路径，
+因为部分资源走的是相对文档的 `assets/…`；服务器已处理 ES module MIME 与媒体 Range 请求。
+
+打包发行版（产物在 `dist/`，同样被忽略）：
+
+```powershell
+npm run release -- --pak $env:OML_PAK
+```
+
+会生成 `dist/oml-web-1.0.6/` 与同名 `.zip`，内含 `site/`（站点本体）、`serve.js`、
+`start.cmd` / `start.sh` 启动器、`README.txt` 和 `manifest.json`（逐文件 SHA-256 与 pak 指纹）。
+接收方只需 Node 16+，双击 `start.cmd` 或执行 `sh start.sh` 即可在
+`http://127.0.0.1:8080/` 游玩。
+
+要发成 GitHub Pages 项目页（形如 `用户名.github.io/oml-web/`），用导出脚本生成独立仓库：
+
+```powershell
+node tools/export-pages.js --out ../oml-web --repo oml-web --pak $env:OML_PAK
+cd ../oml-web
+git init -b main; git add -A; git commit -m "One More Lawn web build (v1.0.6)"
+gh repo create <user>/oml-web --public --source . --push
+gh api -X POST repos/<user>/oml-web/pages -f "source[branch]=main" -f "source[path]=/"
+```
+
+脚本会把 `<base href="/oml-web/">` 注入两个 HTML，使文档相对路径的 `assets/…`
+在子路径下正确解析；本地可用 `node serve.js . --base /oml-web` 预演同款路径。
+
+### 联机
+
+房主当主机：一条命令同时起网页和联机中继，房主退出即全员下线。
+
+```powershell
+npm run host                  # 网页 8080 + 中继 8778
+```
+
+终端会打印本机与局域网地址。房主在自己的浏览器里「和朋友一起玩 → 开一局」拿到 6 位房间码，
+朋友打开 `http://<房主IP>:8080/?relay=<房主IP>:8778` 输入房间码即可加入；
+关掉终端或房主关闭页面，房间里所有人一起断线（游戏会提示「主机关闭了游戏」）。
+只需要中继不想起网页时，用 `npm run relay`。
+
+公网：房主的地址必须可达。最简单是端口映射 8080/8778；如果你用的是 Pages 的 https 页面，
+浏览器会拦截 `ws://`，中继必须套 TLS 提供 `wss://`（反代或隧道）。导出时用 `--relay`
+写入默认地址，脚本会把 `ws://` 改成按页面协议自动选择：
+
+```powershell
+node tools/export-pages.js --out ../oml-web --repo oml-web --pak $env:OML_PAK --relay relay.example.com --force
+```
+
+中继只做消息转发，房间码由它分配；仍可用 `?relay=其他地址` 临时覆盖。
+
+已验证可用：启动进入游戏、音效与电台音乐、IndexedDB 存档、`editor.html` 地图编辑器、
+WebSocket 中继下的双人联机（同房间 2/6、玩家列表与延迟同步）。
+能力边界：Steam 成就跨设备同步、云存档、创意工坊/mod、自定义皮肤、方向盘力反馈、
+Steam 好友邀请均不生效，但全部由游戏自身判空降级，不会崩溃；联机改用房间码 + 中继。
+仅供本地个人使用，请勿公开分发解包出的游戏资源。
+
 ## 说明
 
 - 只导出、不修改容器；本仓库不含任何游戏资源。
